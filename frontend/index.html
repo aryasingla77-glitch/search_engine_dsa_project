@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NeuralSearch — C++ inverted index and PageRank search engine over a Wikipedia medical corpus." />
+  <meta name="theme-color" content="#f8f7f4" />
+  <title>NeuralSearch | C++ Medical Search Engine</title>
+
+  <!-- Google Fonts: Instrument Serif + Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════  Landing View  ═══════════════════ -->
+  <main id="landing-view" class="view view--active">
+    <div class="landing-container">
+
+      <!-- Static Architectural Mark -->
+      <div id="landing-logo" class="logo-wrapper" role="img" aria-label="NeuralSearch index mark">
+        <svg class="logo-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="36" height="36" rx="8" stroke="currentColor" stroke-width="1.5" />
+          <line x1="20" y1="7" x2="20" y2="33" stroke="currentColor" stroke-width="1.25" opacity="0.35" />
+          <line x1="7" y1="20" x2="33" y2="20" stroke="currentColor" stroke-width="1.25" opacity="0.35" />
+          <circle cx="18" cy="18" r="6.5" stroke="currentColor" stroke-width="1.75" />
+          <line x1="22.8" y1="22.8" x2="29" y2="29" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <!-- Eyebrow, Title & Subtitle -->
+      <p class="eyebrow">C++ IR ENGINE &middot; MEDICAL CORPUS</p>
+      <h1 id="landing-title" class="landing-title">NeuralSearch</h1>
+      <p id="landing-subtitle" class="subtitle">
+        Inverted index <span class="highlight">TF-IDF</span> scoring combined with <span class="highlight">PageRank</span> graph weights across indexed medical articles.
+      </p>
+
+      <!-- Search Bar -->
+      <form id="landing-search-form" class="search-bar search-bar--large" role="search" autocomplete="off">
+        <div class="search-input-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            id="landing-search-input"
+            type="text"
+            class="search-input"
+            placeholder="Search medical articles…"
+            aria-label="Search query"
+          />
+          <kbd class="search-shortcut" aria-hidden="true">/</kbd>
+        </div>
+        <button id="landing-search-btn" type="submit" class="search-btn" aria-label="Search">
+          <span>Search</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </form>
+
+      <!-- Sample Query Chips -->
+      <div class="sample-queries" aria-label="Sample queries">
+        <span class="sample-queries-label">Try:</span>
+        <button type="button" class="query-chip" data-query="hypertension">hypertension</button>
+        <button type="button" class="query-chip" data-query="type 2 diabetes insulin">type 2 diabetes insulin</button>
+        <button type="button" class="query-chip" data-query="inflammation">inflammation</button>
+      </div>
+
+      <!-- 3-Column Telemetry Grid -->
+      <div id="stats-bar" class="telemetry-grid" aria-label="Engine telemetry">
+        <div class="stat-item">
+          <span class="stat-label">Indexed Docs</span>
+          <span id="stat-documents" class="stat-value" data-target="0" data-current="0">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Vocabulary</span>
+          <span id="stat-terms" class="stat-value" data-target="0" data-current="0">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Backend</span>
+          <span id="stat-status" class="stat-status stat-status--loading">Connecting…</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ═══════════════════  Results View  ═══════════════════ -->
+  <section id="results-view" class="view">
+
+    <!-- Sticky Top Bar -->
+    <header id="results-header" class="results-header">
+      <div class="results-header-inner">
+        <a id="results-logo-link" href="#" class="results-logo" aria-label="Back to home">
+          <svg class="results-logo-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="2" width="36" height="36" rx="8" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="18" cy="18" r="6.5" stroke="currentColor" stroke-width="1.8" />
+            <line x1="22.8" y1="22.8" x2="29" y2="29" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span class="results-logo-text">NeuralSearch</span>
+        </a>
+
+        <form id="results-search-form" class="search-bar search-bar--compact" role="search" autocomplete="off">
+          <div class="search-input-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              id="results-search-input"
+              type="text"
+              class="search-input"
+              placeholder="Search medical articles…"
+              aria-label="Search query"
+            />
+          </div>
+          <button id="results-search-btn" type="submit" class="search-btn search-btn--compact" aria-label="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <!-- Results Meta & Client-Side Sort Controls -->
+    <div id="results-meta" class="results-meta">
+      <div class="results-meta-info">
+        <span id="results-count" class="results-count"></span>
+        <span id="results-time" class="results-time"></span>
+      </div>
+      <div id="sort-controls" class="sort-controls" role="group" aria-label="Rank results by" hidden>
+        <span class="sort-label">Rank by:</span>
+        <div class="sort-segmented">
+          <button type="button" class="sort-btn sort-btn--active" data-sort="combined" aria-pressed="true">Combined</button>
+          <button type="button" class="sort-btn" data-sort="tfidf" aria-pressed="false">TF-IDF</button>
+          <button type="button" class="sort-btn" data-sort="pagerank" aria-pressed="false">PageRank</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="loading-spinner" hidden>
+      <div class="spinner-ring"></div>
+      <p class="spinner-text">Querying inverted index…</p>
+    </div>
+
+    <!-- Results List -->
+    <div id="results-list" class="results-list"></div>
+
+    <!-- No Results -->
+    <div id="no-results" class="no-results" hidden>
+      <svg class="no-results-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="28" cy="28" r="18" stroke="currentColor" stroke-width="2" />
+        <line x1="41" y1="41" x2="54" y2="54" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <line x1="21" y1="28" x2="35" y2="28" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <h3 class="no-results-title">No matching documents</h3>
+      <p class="no-results-text">Try different medical terms or broaden your query.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════  Footer  ═══════════════════ -->
+  <footer id="app-footer" class="app-footer">
+    <p>C++14 Inverted Index &middot; Power-Iteration PageRank &middot; Wikipedia Medical Corpus</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
